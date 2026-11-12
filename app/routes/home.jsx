@@ -9,7 +9,7 @@ export function meta() {
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-4">
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">getUserMedia()</h1>
       <WebcamView />
     </main>

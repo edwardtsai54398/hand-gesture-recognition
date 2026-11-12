@@ -7,6 +7,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { NavBar } from "./components/NavBar";
 import "./app.css";
 
 export const links = () => [
@@ -41,7 +42,12 @@ export function Layout({ children }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <div className="flex min-h-screen flex-col">
+      <NavBar />
+      <Outlet />
+    </div>
+  );
 }
 
 export function ErrorBoundary({ error }) {

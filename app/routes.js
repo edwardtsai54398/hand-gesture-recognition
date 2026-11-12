@@ -1,4 +1,7 @@
-import { index } from "@react-router/dev/routes";
+import { index, route } from "@react-router/dev/routes";
 
 /** @type {import("@react-router/dev/routes").RouteConfig} */
-export default [index("routes/home.jsx")];
+export default [
+  index("routes/home.jsx"),
+  route("image-mode", "routes/image-mode.jsx"),
+];

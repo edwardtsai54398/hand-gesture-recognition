@@ -1,69 +1,65 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useWebcam } from "../hooks/useWebcam";
 import { getHandLandmarker } from "../lib/handLandmarker";
+import { WebcamPlayer } from "./WebcamPlayer";
 
 export function WebcamView() {
-  const { videoRef, status, error, start, stop } = useWebcam();
+  const webcam = useWebcam();
+  const handLandmarkerRef = useRef(null);
+  const [landmarks, setLandmarks] = useState([]);
 
   // 進頁面就嘗試開鏡頭（useEffect 只在瀏覽器端執行，SSR 不會碰到 navigator）
   // 空陣列 [] 代表只在第一次顯示時執行一次
   useEffect(() => {
-    start();
-    getHandLandmarker().then((landmarker) => console.log(landmarker));
+    webcam.start();
+    getHandLandmarker({ runningMode: "IMAGE" }).then((handLandmarker) => {
+      handLandmarkerRef.current = handLandmarker;
+    });
   }, []);
 
+  async function handleDetect() {
+    if (!handLandmarkerRef.current) return;
+    const result = await handLandmarkerRef.current.detect(webcam.videoRef.current);
+    console.log(result.handedness[0]?.[0]?.categoryName);
+    setLandmarks(result.landmarks);
+  }
+
   return (
-    <div className="w-full max-w-3xl">
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-gray-900 shadow-lg">
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          // 前鏡頭左右翻轉，看起來像照鏡子
-          className={`h-full w-full object-cover transition-opacity ${
-            status === "streaming" ? "opacity-100" : "opacity-0"
-          }`}
-        />
+    <div className="flex w-full max-w-6xl gap-4">
+    <div className="min-w-0 flex-1">
+      <WebcamPlayer webcam={webcam} />
+    </div>
 
-        {status !== "streaming" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-gray-200">
-            {status === "requesting" && (
-              <>
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-500 border-t-white" />
-                <p>正在請求鏡頭權限，請在瀏覽器跳出的視窗中按「允許」。</p>
-              </>
-            )}
-
-            {status === "idle" && <p>鏡頭已關閉</p>}
-
-            {status === "error" && error && (
-              <>
-                <p className="text-lg font-semibold text-red-300">無法使用鏡頭</p>
-                <p className="max-w-md text-sm text-gray-300">{error}</p>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 flex justify-center gap-3">
-        {status === "streaming" ? (
-          <button
-            onClick={stop}
-            className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
-          >
-            關閉鏡頭
-          </button>
-        ) : (
-          <button
-            onClick={start}
-            disabled={status === "requesting"}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            {status === "error" ? "重試" : "開啟鏡頭"}
-          </button>
-        )}
+      <div className="flex w-96 shrink-0 flex-col items-center gap-3">
+        {/* 右側：landmarks 結果，每隻手 21 個點，每列 4 張卡片 */}
+        <div className="max-h-[80vh] w-full space-y-4 overflow-auto rounded-2xl bg-gray-200 p-3 text-gray-900 dark:bg-gray-700 dark:text-gray-100">
+          {landmarks.length === 0 && <p className="text-sm">按 detect 開始偵測</p>}
+          {landmarks.map((hand, i) => (
+            <div key={i}>
+              <p className="mb-2 text-sm font-semibold">第 {i + 1} 隻手</p>
+              <div className="flex flex-wrap gap-2">
+                {hand.map(({ x, y, z }, j) => (
+                  <div
+                    key={j}
+                    className="w-[calc((100%-1.5rem)/4)] rounded border border-dashed border-gray-500 p-1 text-[10px] leading-tight"
+                  >
+                    <p className="font-semibold">#{j}</p>
+                    <p>x: {x.toFixed(3)}</p>
+                    <p>y: {y.toFixed(3)}</p>
+                    <p>z: {z.toFixed(3)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <button
+          onClick={handleDetect}
+          disabled={webcam.status !== "streaming"}
+          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+        >
+          detect
+        </button>
       </div>
     </div>
   );

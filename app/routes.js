@@ -4,4 +4,5 @@ import { index, route } from "@react-router/dev/routes";
 export default [
   index("routes/home.jsx"),
   route("image-mode", "routes/image-mode.jsx"),
+  route("gesture", "routes/gesture.jsx"),
 ];

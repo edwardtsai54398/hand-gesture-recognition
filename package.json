@@ -3,11 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "copy-wasm": "mkdir -p public/mediapipe && cp -R node_modules/@mediapipe/tasks-vision/wasm public/mediapipe/",
+    "predev": "npm run copy-wasm",
+    "prebuild": "npm run copy-wasm",
     "build": "react-router build",
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
     "@react-router/node": "^8.5.1",
     "@react-router/serve": "^8.5.1",
     "isbot": "^5.1.36",

@@ -1,6 +1,7 @@
-import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs";
+import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 
-const WASM_PATH = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm";
+// wasm 檔從 public/mediapipe/wasm 提供（複製自 node_modules/@mediapipe/tasks-vision/wasm）
+const WASM_PATH = "/mediapipe/wasm";
 const MODEL_PATH =
   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 

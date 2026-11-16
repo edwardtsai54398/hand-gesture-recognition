@@ -5,11 +5,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
-  build: {
-    rollupOptions: {
-      external: [/^https:\/\//],
-    },
-  },
   resolve: {
     alias: {
       "~": fileURLToPath(new URL("./app", import.meta.url)),

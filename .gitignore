@@ -5,3 +5,7 @@
 # React Router
 /.react-router/
 /build/
+
+# MediaPipe wasm（由 npm run copy-wasm 從 node_modules 複製產生）
+/public/mediapipe/
+/public/test_inference_time.mov

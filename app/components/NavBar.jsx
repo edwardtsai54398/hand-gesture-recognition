@@ -4,6 +4,7 @@ const links = [
   { to: "/", label: "Webcam 偵測", end: true },
   { to: "/image-mode", label: "圖片偵測" },
   { to: "/gesture", label: "手勢判斷" },
+  { to: "/inference-time", label: "推論時間" },
 ];
 
 export function NavBar() {

@@ -5,4 +5,5 @@ export default [
   index("routes/home.jsx"),
   route("image-mode", "routes/image-mode.jsx"),
   route("gesture", "routes/gesture.jsx"),
+  route("inference-time", "routes/inference-time.jsx"),
 ];

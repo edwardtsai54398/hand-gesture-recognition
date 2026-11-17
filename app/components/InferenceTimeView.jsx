@@ -22,6 +22,7 @@ export function InferenceTimeView() {
   const [error, setError] = useState(null);
   const [duration, setDuration] = useState(10);
   const [records, setRecords] = useState([]); // [{ mediaTime, cpu, gpu }]
+  const [ended, setEnded] = useState(false); // 影片播完才顯示 PR95
 
   useEffect(() => {
     const video = videoRef.current;
@@ -74,7 +75,12 @@ export function InferenceTimeView() {
     genRef.current += 1;
     frameCountRef.current = 0;
     setRecords([]);
+    setEnded(false);
   }
+
+  // 播完時從 records 算；之後才回來的最後一筆結果也會重新算進去
+  const cpuP95 = ended ? percentile(records.map((r) => r.cpu), 0.95) : null;
+  const gpuP95 = ended ? percentile(records.map((r) => r.gpu), 0.95) : null;
 
   return (
     <div className="flex w-full max-w-4xl flex-col gap-4">
@@ -87,6 +93,8 @@ export function InferenceTimeView() {
           muted
           preload="auto"
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onEnded={() => setEnded(true)}
+          onPlay={() => setEnded(false)}
           className="h-full w-full object-contain"
         />
         {(!ready || error) && (
@@ -97,10 +105,27 @@ export function InferenceTimeView() {
       </div>
 
       <div className="flex items-center justify-between">
-        <div className="flex gap-4 text-sm text-gray-700 dark:text-gray-300">
-          <LegendItem color={CPU_COLOR} label="CPU" />
-          <LegendItem color={GPU_COLOR} label="GPU" />
-        </div>
+        {/* 圖例 + 播完後的 PR95 */}
+        <table className="text-sm text-gray-700 dark:text-gray-300">
+          <thead>
+            <tr>
+              <th />
+              <th className="px-4 py-1 font-medium">
+                <LegendItem color={CPU_COLOR} label="CPU" />
+              </th>
+              <th className="px-4 py-1 font-medium">
+                <LegendItem color={GPU_COLOR} label="GPU" />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="pr-2 py-1">推論時間(PR95)</td>
+              <td className="px-4 py-1 text-center tabular-nums">{formatMs(cpuP95)}</td>
+              <td className="px-4 py-1 text-center tabular-nums">{formatMs(gpuP95)}</td>
+            </tr>
+          </tbody>
+        </table>
         <button
           onClick={clear}
           className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
@@ -114,6 +139,17 @@ export function InferenceTimeView() {
       </div>
     </div>
   );
+}
+
+// 第 p 百分位數（nearest-rank）：排序後取第 ceil(p * n) 個
+function percentile(values, p) {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.ceil(p * sorted.length) - 1];
+}
+
+function formatMs(ms) {
+  return ms === null ? "--" : `${ms.toFixed(1)} ms`;
 }
 
 function LegendItem({ color, label }) {

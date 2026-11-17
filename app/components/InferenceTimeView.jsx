@@ -79,8 +79,16 @@ export function InferenceTimeView() {
   }
 
   // 播完時從 records 算；之後才回來的最後一筆結果也會重新算進去
-  const cpuP95 = ended ? percentile(records.map((r) => r.cpu), 0.95) : null;
-  const gpuP95 = ended ? percentile(records.map((r) => r.gpu), 0.95) : null;
+  const cpuTimes = records.map((r) => r.cpu);
+  const gpuTimes = records.map((r) => r.gpu);
+  const stats = [
+    { label: "推論時間(中位數)", p: 0.5 },
+    { label: "推論時間(PR95)", p: 0.95 },
+  ].map(({ label, p }) => ({
+    label,
+    cpu: ended ? percentile(cpuTimes, p) : null,
+    gpu: ended ? percentile(gpuTimes, p) : null,
+  }));
 
   return (
     <div className="flex w-full max-w-4xl flex-col gap-4">
@@ -119,11 +127,13 @@ export function InferenceTimeView() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td className="pr-2 py-1">推論時間(PR95)</td>
-              <td className="px-4 py-1 text-center tabular-nums">{formatMs(cpuP95)}</td>
-              <td className="px-4 py-1 text-center tabular-nums">{formatMs(gpuP95)}</td>
-            </tr>
+            {stats.map(({ label, cpu, gpu }) => (
+              <tr key={label}>
+                <td className="pr-2 py-1">{label}</td>
+                <td className="px-4 py-1 text-center tabular-nums">{formatMs(cpu)}</td>
+                <td className="px-4 py-1 text-center tabular-nums">{formatMs(gpu)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
         <button

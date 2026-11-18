@@ -11,6 +11,7 @@
     "start": "react-router-serve ./build/server/index.js"
   },
   "dependencies": {
+    "@lottiefiles/dotlottie-web": "^0.83.2",
     "@mediapipe/tasks-vision": "^1.2.3",
     "@react-router/node": "^8.5.1",
     "@react-router/serve": "^8.5.1",

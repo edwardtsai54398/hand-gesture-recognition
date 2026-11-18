@@ -5,6 +5,7 @@ const links = [
   { to: "/image-mode", label: "圖片偵測" },
   { to: "/gesture", label: "手勢判斷" },
   { to: "/inference-time", label: "推論時間" },
+  { to: "/lottie", label: "加入Lottie特效" },
 ];
 
 export function NavBar() {

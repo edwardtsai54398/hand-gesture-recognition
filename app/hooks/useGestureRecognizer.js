@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { applyKnn } from "../lib/knnClassifier";
 
 // 在 Web Worker 裡跑 GestureRecognizer，逐幀辨識 webcam 畫面
 // webcam：外層 useWebcam() 的回傳值
@@ -6,6 +7,7 @@ export function useGestureRecognizer(webcam) {
   const workerRef = useRef(null);
   const busyRef = useRef(false); // worker 推論中為 true，這段期間的畫面直接跳過
   const callbackIdRef = useRef(null); // requestVideoFrameCallback 回傳的 id，停止時要用
+  const samplesRef = useRef([]); // KNN 用的自訂手勢樣本 [{ x, y }]
   const [ready, setReady] = useState(false); // 模型是否載入完成
   const [running, setRunning] = useState(false); // 是否正在辨識
   const [result, setResult] = useState(null); // 最新一次的 GestureRecognizerResult
@@ -23,6 +25,8 @@ export function useGestureRecognizer(webcam) {
         setReady(true);
       } else if (type === "result") {
         busyRef.current = false; // worker 空出來了，下一幀可以送
+        //打開 KNN
+        // setResult(applyKnn(e.data.result, samplesRef.current));
         setResult(e.data.result);
       } else if (type === "error") {
         busyRef.current = false;
@@ -31,6 +35,12 @@ export function useGestureRecognizer(webcam) {
     };
 
     worker.postMessage({ type: "init" });
+
+    // 載入自訂手勢樣本；失敗就維持空陣列（不啟用 KNN）
+    fetch("/assets/sample.json")
+      .then((res) => res.json())
+      .then((data) => (samplesRef.current = data))
+      .catch((err) => console.warn("載入自訂手勢樣本失敗", err));
 
     return () => {
       stop();

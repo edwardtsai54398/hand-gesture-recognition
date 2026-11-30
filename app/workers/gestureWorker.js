@@ -4,7 +4,7 @@ import { FilesetResolver, GestureRecognizer } from "@mediapipe/tasks-vision";
 // 要用含 origin 的完整網址：Vite dev 會在 "/" 開頭的動態 import 加上 ?import，public 檔案會因此載入失敗
 const WASM_PATH = `${self.location.origin}/mediapipe/wasm`;
 const MODEL_PATH =
-  "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
+  "/mediapipe/models/gesture_recognizer.task";
 
 let recognizer = null;
 

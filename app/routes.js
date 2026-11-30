@@ -7,4 +7,5 @@ export default [
   route("gesture", "routes/gesture.jsx"),
   route("inference-time", "routes/inference-time.jsx"),
   route("lottie", "routes/lottie.jsx"),
+  route("train", "routes/train.jsx"),
 ];

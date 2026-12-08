@@ -33,10 +33,26 @@ function getFingerPointRect(landmarks, width, height, fingerPoint) {
   return { x: cx - size / 2, y: cy - size / 2, size };
 }
 
+function getHeartRect(landmarks, width, height) {
+  const thumbTip = landmarks[4];
+  const indexTip = landmarks[8];
+  const cx = ((thumbTip.x + indexTip.x) / 2) * width;
+  const cy = ((thumbTip.y + indexTip.y) / 2) * height;
+
+  const wrist = landmarks[0];
+  const middleMcp = landmarks[9];
+  const size = Math.hypot((middleMcp.x - wrist.x) * width, (middleMcp.y - wrist.y) * height);
+
+  // 特效底部貼齊中點：水平置中，整個往上放
+  return { x: cx - size / 2, y: cy - size, size };
+}
+
 // 手勢 → 特效設定
 // key：GestureRecognizer 的 categoryName（注意大小寫，例如 Thumb_Up）
 // src：Lottie 檔案路徑；getRect：放置函式 (landmarks, width, height) => { x, y, size }
 export const EFFECTS = {
   Pointing_Up: { src: "/effects/loading/1.lottie", getRect: (landmarks, width, height) => getFingerPointRect(landmarks, width, height, FINGER_POINT[1]) },
   Thumb_Up: { src: "/effects/good/1.lottie", getRect: getPalmRect },
+  heart: {src: "/effects/heart/1.lottie", getRect: getHeartRect},
+  ok: {src: "/effects/ok/1.lottie", getRect: getPalmRect},
 };

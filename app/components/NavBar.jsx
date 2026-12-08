@@ -6,7 +6,7 @@ const links = [
   { to: "/gesture", label: "手勢判斷" },
   { to: "/inference-time", label: "推論時間" },
   { to: "/lottie", label: "加入Lottie特效" },
-  { to: "/train", label: "自訂手勢訓練" },
+  { to: "/train", label: "自訂手勢" },
 ];
 
 export function NavBar() {

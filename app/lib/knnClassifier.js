@@ -24,7 +24,7 @@ export function applyKnn(result, samples) {
   const hand = result.worldLandmarks[0];
   if (!samples.length || top?.categoryName !== "None" || !hand) return result;
 
-  const { label, score } = knnClassifier(samples, normalizeLandmarks(hand));
+  const { label, score } = knnClassifier(samples, normalizeLandmarks(hand, result.handedness[0]?.[0]?.categoryName));
   return {
     ...result,
     gestures: [[{ ...top, categoryName: label, score }], ...result.gestures.slice(1)],

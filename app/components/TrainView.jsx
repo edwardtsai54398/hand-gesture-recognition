@@ -37,7 +37,7 @@ export function TrainView() {
         const result = landmarker.detect(await loadImage(url));
         const hand = result.worldLandmarks[0];
         if (hand) {
-          data.push({ x: normalizeLandmarks(hand), y: label });
+          data.push({ x: normalizeLandmarks(hand, result.handedness[0]?.[0]?.categoryName), y: label });
           nextCounts[label] = (nextCounts[label] ?? 0) + 1;
         } else {
           nextSkipped.push(url);

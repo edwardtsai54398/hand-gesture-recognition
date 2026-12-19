@@ -19,15 +19,16 @@ export function useGestureRecognizer(webcam) {
     const worker = new Worker(new URL("../workers/gestureWorker.js", import.meta.url), { type: "module" });
     workerRef.current = worker;
 
+    // 網址加上 ?knn 時啟用 KNN 自訂手勢（例如 /gesture?knn）
+    const knnEnabled = new URLSearchParams(window.location.search).has("knn");
+
     worker.onmessage = (e) => {
       const { type } = e.data;
       if (type === "ready") {
         setReady(true);
       } else if (type === "result") {
         busyRef.current = false; // worker 空出來了，下一幀可以送
-        //打開 KNN
-        // setResult(applyKnn(e.data.result, samplesRef.current));
-        setResult(e.data.result);
+        setResult(knnEnabled ? applyKnn(e.data.result, samplesRef.current) : e.data.result);
       } else if (type === "error") {
         busyRef.current = false;
         setError(e.data.message);
@@ -36,11 +37,13 @@ export function useGestureRecognizer(webcam) {
 
     worker.postMessage({ type: "init" });
 
-    // 載入自訂手勢樣本；失敗就維持空陣列（不啟用 KNN）
-    fetch("/assets/sample.json")
-      .then((res) => res.json())
-      .then((data) => (samplesRef.current = data))
-      .catch((err) => console.warn("載入自訂手勢樣本失敗", err));
+    // 載入自訂手勢樣本；失敗就維持空陣列（applyKnn 會直接回傳原結果）
+    if (knnEnabled) {
+      fetch("/assets/sample.json")
+        .then((res) => res.json())
+        .then((data) => (samplesRef.current = data))
+        .catch((err) => console.warn("載入自訂手勢樣本失敗", err));
+    }
 
     return () => {
       stop();

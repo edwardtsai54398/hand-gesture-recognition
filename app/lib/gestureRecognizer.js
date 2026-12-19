@@ -1,7 +1,8 @@
 import { FilesetResolver, GestureRecognizer } from "@mediapipe/tasks-vision";
 
+// 官方 Gesture Recognizer 模型，首次載入時從 Google 的 CDN 下載
 const MODEL_PATH =
-  "/mediapipe/models/gesture_recognizer.task";
+  "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 
 // delegate："CPU" 或 "GPU"（GPU 在 worker 裡會用 OffscreenCanvas 跑 WebGL）
 export async function createGestureRecognizer({ delegate = "CPU", runningMode = "VIDEO", numHands = 1 } = {}) {
